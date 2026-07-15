@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskSphere - Premium Task Manager</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090615 0%, #0d0822 50%, #170d35 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-bg-hover: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --glass-border-focus: rgba(168, 85, 247, 0.4);
+            
+            --primary: #a855f7;
+            --primary-grad: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            --primary-glow: rgba(168, 85, 247, 0.35);
+            
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --success-border: rgba(16, 185, 129, 0.3);
+            
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.15);
+            --warning-border: rgba(245, 158, 11, 0.3);
+            
+            --danger: #ef4444;
+            --danger-grad: linear-gradient(135deg, #ef4444 0%, #f43f5e 100%);
+            
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient background glow */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        body::before {
+            background: #a855f7;
+            top: 10%;
+            left: 5%;
+        }
+
+        body::after {
+            background: #ec4899;
+            bottom: 10%;
+            right: 5%;
+        }
+
+        /* Portal container styles */
+        #auth-portal {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            width: 450px;
+            max-width: 100%;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .auth-logo {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--primary-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 0.25rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 2rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.6rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-tab.active {
+            background: var(--glass-bg-hover);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* App view wrapper */
+        #app-view {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(9, 6, 21, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: var(--primary-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .logo i {
+            color: #a855f7;
+            -webkit-text-fill-color: initial;
+            background: var(--primary-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-greeting {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.15);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-main);
+        }
+
+        .panel-title i {
+            color: var(--primary);
+        }
+
+        /* Form elements styling */
+        .form-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 1rem;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary-grad);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Search bar styling */
+        .search-container {
+            position: relative;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .search-input {
+            padding-left: 2.5rem;
+        }
+
+        /* Stats & Filter Bar */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            width: 100%;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 8px;
+            border-radius: 4px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: var(--primary-grad);
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.25rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--glass-border);
+            margin-bottom: 1.5rem;
+            width: fit-content;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1.25rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .filter-tab:hover {
+            color: var(--text-main);
+        }
+
+        .filter-tab.active {
+            background: var(--glass-bg-hover);
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Task Cards */
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .task-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            transition: var(--transition);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1.5rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-card:hover {
+            background: var(--glass-bg-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .task-card.completed-card {
+            border-left: 4px solid var(--success);
+            background: rgba(16, 185, 129, 0.02);
+        }
+
+        .task-card.completed-card:hover {
+            background: rgba(16, 185, 129, 0.04);
+        }
+
+        .task-card.pending-card {
+            border-left: 4px solid var(--warning);
+        }
+
+        .task-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            text-align: left;
+        }
+
+        .task-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .completed-card .task-title {
+            text-decoration: line-through;
+            color: var(--text-dim);
+        }
+
+        .task-description {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .completed-card .task-description {
+            color: var(--text-dim);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .status-badge-pending {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid var(--warning-border);
+        }
+
+        .status-badge-completed {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        /* Action Buttons */
+        .task-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            color: var(--text-main);
+            background: var(--glass-bg-hover);
+        }
+
+        .action-btn-toggle:hover {
+            color: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .action-btn-edit:hover {
+            color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+        }
+
+        .action-btn-delete:hover {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.4);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            border: 1px dashed var(--glass-border);
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--text-dim);
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(5, 3, 12, 0.8);
+            backdrop-filter: blur(12px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #0f0c20;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            width: 500px;
+            max-width: 90%;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-modal-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal-btn:hover {
+            color: var(--text-main);
+        }
+
+        .modal-footer {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg-hover);
+            color: var(--text-main);
+        }
+
+        /* Toast Styling */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: rgba(15, 12, 32, 0.9);
+            border: 1px solid var(--glass-border);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: var(--transition);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast-success i {
+            color: var(--success);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast-error i {
+            color: var(--danger);
+        }
+
+        .toast-info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast-info i {
+            color: var(--primary);
+        }
+
+        /* Custom toggle switch style */
+        .status-select-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .radio-tag {
+            flex: 1;
+            position: relative;
+        }
+
+        .radio-tag input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .radio-tag-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .radio-tag input:checked + .radio-tag-label.label-pending {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border-color: var(--warning);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.1);
+        }
+
+        .radio-tag input:checked + .radio-tag-label.label-completed {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SECTION 1: AUTHENTICATION PORTAL (Login & Signup) -->
+    <div id="auth-portal">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <i class="fa-solid fa-cubes"></i> TaskSphere
+            </div>
+            <div class="auth-subtitle">Secure Premium Task Manager Portal</div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Log In</button>
+                <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <!-- Registration fields (hidden by default) -->
+                <div class="form-group" id="group-fullname" style="display: none;">
+                    <label class="form-label" for="auth-fullname">Full Name</label>
+                    <input type="text" id="auth-fullname" class="form-input" placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="auth-email">Email Address</label>
+                    <input type="email" id="auth-email" class="form-input" placeholder="name@domain.com" required>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" for="auth-password">Password</label>
+                    <input type="password" id="auth-password" class="form-input" placeholder="••••••••" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="btn-auth-submit">
+                    <i class="fa-solid fa-right-to-bracket"></i> Log In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SECTION 2: APPLICATION DASHBOARD -->
+    <div id="app-view">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-cubes"></i>
+                <span>TaskSphere</span>
+            </div>
+            <div class="user-menu">
+                <span class="user-greeting" id="user-greeting-label">Hello User</span>
+                <a href="/docs" target="_blank" class="api-docs-btn" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                    <i class="fa-solid fa-code"></i> Swagger Docs
+                </a>
+                <button onclick="handleLogout()" class="btn-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Left Panel: Create Task Form -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <i class="fa-solid fa-circle-plus"></i> Add New Task
+                </h2>
+                <form id="task-form" onsubmit="handleTaskSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="task-title">Task Title</label>
+                        <input type="text" id="task-title" class="form-input" placeholder="e.g. Write security plan" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="task-desc">Description</label>
+                        <textarea id="task-desc" class="form-input" placeholder="Explain details of this task..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Initial Status</label>
+                        <div class="status-select-container">
+                            <div class="radio-tag">
+                                <input type="radio" name="task-status" id="status-pending" value="Pending" checked>
+                                <label for="status-pending" class="radio-tag-label label-pending">
+                                    <i class="fa-regular fa-clock"></i> Pending
+                                </label>
+                            </div>
+                            <div class="radio-tag">
+                                <input type="radio" name="task-status" id="status-completed" value="Completed">
+                                <label for="status-completed" class="radio-tag-label label-completed">
+                                    <i class="fa-regular fa-circle-check"></i> Completed
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">
+                        <i class="fa-solid fa-plus"></i> Create Task
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Section: Task Dashboard -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Stats Bar -->
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">Total Tasks</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-pending" style="color: var(--warning);">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-completed" style="color: var(--success);">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="stat-label" style="display: flex; justify-content: space-between;">
+                            <span>Completion Rate</span>
+                            <span id="stat-percent">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Search & Filters row -->
+                <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                    <!-- Filter Tabs -->
+                    <div class="filter-tabs" style="margin-bottom: 0;">
+                        <button class="filter-tab active" id="tab-filter-all" onclick="setFilter('all', this)">All Tasks</button>
+                        <button class="filter-tab" id="tab-filter-pending" onclick="setFilter('Pending', this)">Pending</button>
+                        <button class="filter-tab" id="tab-filter-completed" onclick="setFilter('Completed', this)">Completed</button>
+                    </div>
+                    
+                    <!-- Search Input -->
+                    <div class="search-container" style="margin-bottom: 0; width: 300px;">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" class="form-input search-input" placeholder="Search tasks..." oninput="handleSearchInput(event)">
+                    </div>
+                </div>
+
+                <!-- Tasks List Grid -->
+                <div class="tasks-grid" id="tasks-container">
+                    <!-- Dynamically filled by JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Edit Task Modal -->
+        <div class="modal-overlay" id="edit-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title"><i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Edit Task</h3>
+                    <button class="close-modal-btn" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="edit-form" onsubmit="handleEditSubmit(event)">
+                    <input type="hidden" id="edit-task-id">
+                    <div class="form-group">
+                        <label class="form-label" for="edit-task-title">Task Title</label>
+                        <input type="text" id="edit-task-title" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-task-desc">Description</label>
+                        <textarea id="edit-task-desc" class="form-input"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <div class="status-select-container">
+                            <div class="radio-tag">
+                                <input type="radio" name="edit-task-status" id="edit-status-pending" value="Pending">
+                                <label for="edit-status-pending" class="radio-tag-label label-pending">
+                                    <i class="fa-regular fa-clock"></i> Pending
+                                </label>
+                            </div>
+                            <div class="radio-tag">
+                                <input type="radio" name="edit-task-status" id="edit-status-completed" value="Completed">
+                                <label for="edit-status-completed" class="radio-tag-label label-completed">
+                                    <i class="fa-regular fa-circle-check"></i> Completed
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        let allTasks = [];
+        let currentFilter = 'all';
+        let currentSearchQuery = '';
+        let authMode = 'login'; // 'login' or 'register'
+        let searchTimeout = null;
+
+        // On document load, check auth state
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthState();
+        });
+
+        // Check authentication state in local storage
+        function checkAuthState() {
+            const token = localStorage.getItem('token');
+            const fullName = localStorage.getItem('fullName');
+            const authPortal = document.getElementById('auth-portal');
+            const appView = document.getElementById('app-view');
+
+            if (token) {
+                authPortal.style.display = 'none';
+                appView.style.display = 'flex';
+                document.getElementById('user-greeting-label').textContent = `Hello, ${fullName || 'User'}`;
+                fetchTasks();
+            } else {
+                authPortal.style.display = 'flex';
+                appView.style.display = 'none';
+            }
+        }
+
+        // Switch tabs in the auth portal
+        function switchAuthTab(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const groupFullname = document.getElementById('group-fullname');
+            const btnSubmit = document.getElementById('btn-auth-submit');
+            const fullNameInput = document.getElementById('auth-fullname');
+
+            if (mode === 'login') {
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                groupFullname.style.display = 'none';
+                fullNameInput.required = false;
+                btnSubmit.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Log In';
+            } else {
+                tabLogin.classList.remove('active');
+                tabRegister.classList.add('active');
+                groupFullname.style.display = 'block';
+                fullNameInput.required = true;
+                btnSubmit.innerHTML = '<i class="fa-solid fa-user-plus"></i> Register';
+            }
+        }
+
+        // Show toast notification helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            let icon = 'fa-circle-check';
+            if (type === 'error') icon = 'fa-circle-xmark';
+            if (type === 'info') icon = 'fa-circle-info';
+
+            toast.innerHTML = `
+                <i class="fa-solid ${icon}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Return HTTP Headers for secure fetch API
+        function getHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Authorization': `Bearer ${token}`
+            };
+        }
+
+        // General fetch handler that checks for 401 Unauthorized
+        async function secureFetch(url, options = {}) {
+            try {
+                const response = await fetch(url, options);
+                
+                if (response.status === 401) {
+                    // Token expired or invalid
+                    handleLogout();
+                    showToast('Session expired. Please log in again.', 'error');
+                    throw new Error('Unauthorized');
+                }
+                return response;
+            } catch (err) {
+                console.error(err);
+                throw err;
+            }
+        }
+
+        // Handle Log Out
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('fullName');
+            checkAuthState();
+            showToast('Logged out successfully', 'info');
+        }
+
+        // Handle Login / Registration submit
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const fullName = document.getElementById('auth-fullname').value.trim();
+
+            if (authMode === 'login') {
+                // OAuth2 Form-Data expects x-www-form-urlencoded
+                const params = new URLSearchParams();
+                params.append('username', email);
+                params.append('password', password);
+
+                try {
+                    const response = await fetch('/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: params
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        throw new Error(errData.detail || 'Login failed');
+                    }
+
+                    const tokenData = await response.json();
+                    localStorage.setItem('token', tokenData.access_token);
+                    
+                    // Fetch user info to store full name
+                    const profileResp = await fetch('/auth/me', {
+                        headers: { 'Authorization': `Bearer ${tokenData.access_token}` }
+                    });
+                    if (profileResp.ok) {
+                        const userData = await profileResp.json();
+                        localStorage.setItem('fullName', userData.full_name);
+                    }
+
+                    showToast('Successfully logged in!');
+                    checkAuthState();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            } else {
+                // Sign Up requires standard JSON
+                const payload = {
+                    email: email,
+                    full_name: fullName,
+                    password: password
+                };
+
+                try {
+                    const response = await fetch('/auth/signup', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        throw new Error(errData.detail || 'Registration failed');
+                    }
+
+                    showToast('Account registered successfully! Please log in.', 'success');
+                    switchAuthTab('login');
+                    document.getElementById('auth-password').value = '';
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            }
+        }
+
+        // Debounced search typing handler
+        function handleSearchInput(e) {
+            clearTimeout(searchTimeout);
+            currentSearchQuery = e.target.value.trim();
+            searchTimeout = setTimeout(() => {
+                fetchTasks();
+            }, 300);
+        }
+
+        // Fetch task list from the API with status/search parameters
+        async function fetchTasks() {
+            try {
+                let url = '/tasks?';
+                
+                // Pagination parameters limit
+                url += 'limit=100';
+                
+                if (currentSearchQuery) {
+                    url += `&search=${encodeURIComponent(currentSearchQuery)}`;
+                }
+                
+                if (currentFilter !== 'all') {
+                    url += `&status=${currentFilter}`;
+                }
+
+                const response = await secureFetch(url, {
+                    headers: getHeaders()
+                });
+                
+                if (!response.ok) throw new Error('Failed to retrieve tasks');
+                allTasks = await response.json();
+                renderTasks();
+                updateStats();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Create Task
+        async function handleTaskSubmit(e) {
+            e.preventDefault();
+            const titleInput = document.getElementById('task-title');
+            const descInput = document.getElementById('task-desc');
+            const statusInput = document.querySelector('input[name="task-status"]:checked');
+
+            const payload = {
+                title: titleInput.value.trim(),
+                description: descInput.value.trim() || null,
+                status: statusInput.value
+            };
+
+            try {
+                const response = await secureFetch('/tasks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...getHeaders()
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('Failed to create task');
+                
+                showToast('Task added successfully!');
+                titleInput.value = '';
+                descInput.value = '';
+                document.getElementById('status-pending').checked = true;
+                fetchTasks();
+            } catch (err) {
+                showToast('Failed to create task', 'error');
+            }
+        }
+
+        // Toggle Status
+        async function toggleTaskStatus(id, currentStatus) {
+            const nextStatus = currentStatus === 'Pending' ? 'Completed' : 'Pending';
+            try {
+                const response = await secureFetch(`/tasks/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...getHeaders()
+                    },
+                    body: JSON.stringify({ status: nextStatus })
+                });
+
+                if (!response.ok) throw new Error('Failed to update status');
+                
+                showToast(`Task marked as ${nextStatus}`);
+                fetchTasks();
+            } catch (err) {
+                showToast('Failed to update task status', 'error');
+            }
+        }
+
+        // Delete Task
+        async function deleteTask(id) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+            try {
+                const response = await secureFetch(`/tasks/${id}`, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+
+                if (!response.ok) throw new Error('Failed to delete task');
+                
+                showToast('Task deleted successfully');
+                fetchTasks();
+            } catch (err) {
+                showToast('Failed to delete task', 'error');
+            }
+        }
+
+        // Open Edit Modal
+        function openEditModal(id, title, description, status) {
+            document.getElementById('edit-task-id').value = id;
+            document.getElementById('edit-task-title').value = title;
+            document.getElementById('edit-task-desc').value = description || '';
+            
+            if (status === 'Completed') {
+                document.getElementById('edit-status-completed').checked = true;
+            } else {
+                document.getElementById('edit-status-pending').checked = true;
+            }
+
+            document.getElementById('edit-modal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+        }
+
+        // Submit Edited Task
+        async function handleEditSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-task-id').value;
+            const title = document.getElementById('edit-task-title').value.trim();
+            const description = document.getElementById('edit-task-desc').value.trim() || null;
+            const status = document.querySelector('input[name="edit-task-status"]:checked').value;
+
+            const payload = { title, description, status };
+
+            try {
+                const response = await secureFetch(`/tasks/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...getHeaders()
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('Failed to update task');
+                
+                showToast('Task updated successfully');
+                closeEditModal();
+                fetchTasks();
+            } catch (err) {
+                showToast('Failed to update task', 'error');
+            }
+        }
+
+        // Set Filter Tab
+        function setFilter(filter, el) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+            el.classList.add('active');
+            fetchTasks();
+        }
+
+        // Update Stats and progress bar
+        function updateStats() {
+            const total = allTasks.length;
+            const completed = allTasks.filter(t => t.status === 'Completed').length;
+            const pending = total - completed;
+            const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-percent').textContent = `${percentage}%`;
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+        }
+
+        // Render Task Items
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            container.innerHTML = '';
+
+            if (allTasks.length === 0) {
+                let msg = 'No tasks found.';
+                if (currentSearchQuery) {
+                    msg = `No tasks matching "${escapeHTML(currentSearchQuery)}".`;
+                } else if (currentFilter === 'Pending') {
+                    msg = 'No pending tasks!';
+                } else if (currentFilter === 'Completed') {
+                    msg = 'No completed tasks yet.';
+                }
+                
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <p>${msg}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            allTasks.forEach(task => {
+                const isCompleted = task.status === 'Completed';
+                const card = document.createElement('div');
+                card.className = `task-card ${isCompleted ? 'completed-card' : 'pending-card'}`;
+                
+                card.innerHTML = `
+                    <div class="task-details">
+                        <div class="task-title-row">
+                            <span class="task-title">${escapeHTML(task.title)}</span>
+                            <span class="status-badge ${isCompleted ? 'status-badge-completed' : 'status-badge-pending'}">
+                                <i class="fa-regular ${isCompleted ? 'fa-circle-check' : 'fa-clock'}"></i>
+                                ${task.status}
+                            </span>
+                        </div>
+                        <p class="task-description">${escapeHTML(task.description || 'No description provided.')}</p>
+                    </div>
+                    <div class="task-actions">
+                        <button class="action-btn action-btn-toggle" onclick="toggleTaskStatus(${task.id}, '${task.status}')" title="${isCompleted ? 'Mark Pending' : 'Mark Completed'}">
+                            <i class="fa-solid ${isCompleted ? 'fa-rotate-left' : 'fa-check'}"></i>
+                        </button>
+                        <button class="action-btn action-btn-edit" onclick="openEditModal(${task.id}, '${escapeQuote(task.title)}', '${escapeQuote(task.description || '')}', '${task.status}')" title="Edit Task">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                        <button class="action-btn action-btn-delete" onclick="deleteTask(${task.id})" title="Delete Task">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Escape helper functions
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        function escapeQuote(str) {
+            if (!str) return '';
+            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

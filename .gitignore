@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.agents/
+tasks.db
+.idea/
+.vscode/
+.gemini/

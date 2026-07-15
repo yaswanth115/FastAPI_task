@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - JWT_SECRET_KEY=SUPER_SECRET_TASKSPHERE_SECURITY_KEY_2026
+      - DATABASE_URL=sqlite:///./tasks.db
+    volumes:
+      - db-data:/app
+    restart: always
+
+volumes:
+  db-data:
